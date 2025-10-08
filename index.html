@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cek & Simpan API IndoSMM</title>
+<style>
+  body { font-family: Arial; text-align: center; padding: 2rem; background: #f7f7f7; }
+  h1 { color: #5c2cf7; }
+  button { padding: 0.7rem 1.5rem; font-size: 16px; background-color: #5c2cf7; color: white; border: none; border-radius: 5px; cursor: pointer; }
+  button:hover { background-color: #4820c4; }
+  #status { margin-top: 1rem; font-weight: bold; }
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-database.js";
+
+// Firebase TokoMiken
+const firebaseConfig = {
+  apiKey: "AIzaSyBj1P1BlyVgusvpVJ_5TcJdqnffVm6In6E",
+  authDomain: "tokomiken-6fc10.firebaseapp.com",
+  databaseURL: "https://tokomiken-6fc10-default-rtdb.firebaseio.com",
+  projectId: "tokomiken-6fc10",
+  storageBucket: "tokomiken-6fc10.appspot.com",
+  messagingSenderId: "454827178083",
+  appId: "1:454827178083:web:c83c3627d60942d5af2056",
+  measurementId: "G-18DVM3HBNY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const statusEl = document.getElementById("status");
+const tombolEl = document.getElementById("tombolSimpan");
+
+// Fungsi untuk cek apakah API sudah tersimpan
+async function cekApi() {
+  const dbRef = ref(db);
+  const snapshot = await get(child(dbRef, 'api_keys/indosmm'));
+  if (snapshot.exists()) {
+    statusEl.textContent = "✅ API IndoSMM sudah tersimpan!";
+    tombolEl.style.display = "none"; // sembunyikan tombol jika sudah ada
+  } else {
+    statusEl.textContent = "API IndoSMM belum tersimpan.";
+    tombolEl.style.display = "inline-block"; // tampilkan tombol
+  }
+}
+
+// Fungsi simpan API
+function simpanApi() {
+  set(ref(db, 'api_keys/indosmm'), {
+    url: 'https://indosmm.id/api/v2',
+    key: '2289abee4234d95fbae66eedaf7e4e72'
+  })
+  .then(() => {
+    alert("API IndoSMM tersimpan!");
+    cekApi(); // update tampilan setelah tersimpan
+  })
+  .catch(err => alert("Gagal menyimpan API: " + err));
+}
+
+// Hubungkan tombol
+window.simpanApi = simpanApi;
+
+// Jalankan cek API saat load halaman
+window.addEventListener("DOMContentLoaded", cekApi);
+</script>
+</head>
+<body>
+<h1>Panel API IndoSMM</h1>
+<p id="status">Memeriksa status API...</p>
+<button id="tombolSimpan" onclick="simpanApi()">Simpan API</button>
+</body>
+</html>
